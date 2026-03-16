@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Memorama VR Animales</title>
+
+<script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+
+<style>
+body{
+margin:0;
+background:#0b1a33;
+}
+</style>
+
+</head>
+
+<body>
+
+<a-scene background="color:#0b1a33">
+
+<a-assets>
+
+<img id="perro" src="perro.jpg">
+<img id="gato" src="gato.jpg">
+<img id="leon" src="leon.jpg">
+<img id="tigre" src="tigre.jpg">
+<img id="oso" src="oso.jpg">
+
+</a-assets>
+
+<a-camera position="0 1.6 5">
+<a-cursor color="yellow"></a-cursor>
+</a-camera>
+
+<a-light type="ambient" intensity="1"></a-light>
+
+<a-entity id="tablero"></a-entity>
+
+</a-scene>
+
+<audio id="sonidoVoltear" src="volterar.mp3"></audio>
+<audio id="sonidoAcierto" src="acierto.mp3"></audio>
+
+<script>
+
+const animales=[
+"perro",
+"gato",
+"leon",
+"tigre",
+"oso"
+];
+
+let cartas=[...animales,...animales];
+
+cartas.sort(()=>Math.random()-0.5);
+
+let primera=null;
+let segunda=null;
+let bloqueo=false;
+
+const tablero=document.querySelector("#tablero");
+
+const sonidoVoltear=document.getElementById("sonidoVoltear");
+const sonidoAcierto=document.getElementById("sonidoAcierto");
+
+const columnas=5;
+const espacio=1.6;
+
+cartas.forEach((animal,i)=>{
+
+let fila=Math.floor(i/columnas);
+let columna=i%columnas;
+
+let x=(columna-2)*espacio;
+let y=1.6-(fila*1.8);
+let z=-3;
+
+let carta=document.createElement("a-plane");
+
+carta.setAttribute("width","1.3");
+carta.setAttribute("height","1.6");
+carta.setAttribute("color","#5dade2");
+
+carta.setAttribute("position",`${x} ${y} ${z}`);
+carta.setAttribute("rotation","0 0 0");
+
+carta.dataset.valor=animal;
+carta.dataset.abierta="false";
+
+let imagen=document.createElement("a-image");
+
+imagen.setAttribute("src","#"+animal);
+imagen.setAttribute("width","1.1");
+imagen.setAttribute("height","1.4");
+imagen.setAttribute("position","0 0 0.01");
+imagen.setAttribute("visible","false");
+
+carta.appendChild(imagen);
+
+carta.addEventListener("click",function(){
+
+if(bloqueo) return;
+if(this.dataset.abierta==="true") return;
+
+sonidoVoltear.currentTime=0;
+sonidoVoltear.play();
+
+imagen.setAttribute("visible","true");
+this.setAttribute("color","#2ecc71");
+
+this.dataset.abierta="true";
+
+if(!primera){
+
+primera=this;
+
+}else{
+
+segunda=this;
+bloqueo=true;
+
+setTimeout(()=>{
+
+if(primera.dataset.valor===segunda.dataset.valor){
+
+sonidoAcierto.currentTime=0;
+sonidoAcierto.play();
+
+}else{
+
+primera.children[0].setAttribute("visible","false");
+primera.setAttribute("color","#5dade2");
+primera.dataset.abierta="false";
+
+segunda.children[0].setAttribute("visible","false");
+segunda.setAttribute("color","#5dade2");
+segunda.dataset.abierta="false";
+
+}
+
+primera=null;
+segunda=null;
+bloqueo=false;
+
+},900);
+
+}
+
+});
+
+tablero.appendChild(carta);
+
+});
+
+</script>
+
+</body>
+</html>
